@@ -1,0 +1,11 @@
+<?php $dosen = $dosen ?? []; ?>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label">NIDN <span class="text-danger">*</span></label>
+        <input type="text" name="nidn" class="form-control" value="<?= e($dosen['nidn'] ?? '') ?>" required <?= isset($dosen['nidn']) ? 'readonly' : '' ?>>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Nama Dosen <span class="text-danger">*</span></label>
+        <input type="text" name="nama_dosen" class="form-control" value="<?= e($dosen['nama_dosen'] ?? '') ?>" required>
+    </div>
+</div>
