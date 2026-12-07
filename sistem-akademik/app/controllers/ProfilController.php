@@ -18,10 +18,61 @@ class ProfilController extends Controller {
             $this->redirect('');
         }
 
+        $akun = $this->model('User')->findAccount((int) $_SESSION['user_id']);
+
         $this->view('profil/index', [
             'title' => 'Profil Saya',
             'profil' => $profil,
             'matkul' => $matkul,
+            'foto' => $akun['foto'] ?? null,
         ]);
+    }
+
+    public function uploadFoto(): void {
+        $this->requireRole(['dosen', 'mahasiswa']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('profil');
+
+        // File yang melebihi batas server membuat $_FILES kosong sama sekali.
+        if (empty($_FILES['foto'])) {
+            $this->flash('danger', 'Foto tidak terkirim. Ukurannya mungkin melebihi batas server.');
+            $this->redirect('profil');
+        }
+
+        $userModel = $this->model('User');
+        $id = (int) $_SESSION['user_id'];
+        $akun = $userModel->findAccount($id);
+
+        try {
+            $baru = Upload::foto($_FILES['foto']);
+        } catch (RuntimeException $e) {
+            $this->flash('danger', 'Foto gagal diunggah: ' . $e->getMessage());
+            $this->redirect('profil');
+        }
+
+        if (!$userModel->updateFoto($id, $baru)) {
+            Upload::hapus($baru);
+            $this->flash('danger', 'Foto gagal disimpan.');
+            $this->redirect('profil');
+        }
+
+        // Foto lama dihapus setelah yang baru berhasil tersimpan.
+        Upload::hapus($akun['foto'] ?? null);
+        $this->flash('success', 'Foto profil berhasil diperbarui.');
+        $this->redirect('profil');
+    }
+
+    public function hapusFoto(): void {
+        $this->requireRole(['dosen', 'mahasiswa']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('profil');
+
+        $userModel = $this->model('User');
+        $id = (int) $_SESSION['user_id'];
+        $akun = $userModel->findAccount($id);
+
+        if (!empty($akun['foto']) && $userModel->updateFoto($id, null)) {
+            Upload::hapus($akun['foto']);
+            $this->flash('success', 'Foto profil dihapus.');
+        }
+        $this->redirect('profil');
     }
 }

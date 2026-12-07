@@ -55,6 +55,12 @@ class User extends Model {
         )->execute([$hash, $id]);
     }
 
+    public function updateFoto(int $id, ?string $path): bool {
+    return $this->db->prepare(
+        "UPDATE users SET foto = ? WHERE id = ?"
+    )->execute([$path, $id]);
+    }
+
     public function allAccounts(): array {
         return $this->db->query(
             "SELECT u.id, u.username, u.full_name, u.role, u.nidn, u.nim,

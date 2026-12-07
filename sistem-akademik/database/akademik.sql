@@ -23,6 +23,7 @@ CREATE TABLE users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     full_name VARCHAR(100),
+    foto VARCHAR(255) NULL,
     nidn VARCHAR(20) NULL,
     nim VARCHAR(20) NULL,
     role ENUM('admin','dosen','mahasiswa') NOT NULL DEFAULT 'dosen',
