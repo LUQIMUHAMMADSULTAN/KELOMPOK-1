@@ -37,14 +37,31 @@
             </ul>
             <!-- Bagian Kanan Navbar (Username & Tombol Logout) -->
             <ul class="navbar-nav align-items-center">
-                <li class="nav-item me-3">
-                    <span class="nav-link text-warning mb-0">Halo, <?= e($_SESSION['full_name'] ?? $_SESSION['username'] ?? 'Admin') ?></span>
-                </li>
-                <li class="nav-item">
-                    <form action="<?= BASEURL ?>/auth/logout" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
-                    </form>
-                </li>
+                <?php if (in_array($_SESSION['role'] ?? '', ['dosen', 'mahasiswa'], true)): ?>
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Halo, <?= e($_SESSION['full_name'] ?? $_SESSION['username']) ?>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="<?= BASEURL ?>/profil">Profil Saya</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <form action="<?= BASEURL ?>/auth/logout" method="post">
+                <button type="submit" class="dropdown-item">Logout</button>
+            </form>
+        </li>
+    </ul>
+</li>
+<?php else: ?>
+<li class="nav-item me-3">
+    <span class="nav-link text-warning mb-0">Halo, <?= e($_SESSION['full_name'] ?? $_SESSION['username'] ?? 'Admin') ?></span>
+</li>
+<li class="nav-item">
+    <form action="<?= BASEURL ?>/auth/logout" method="post" class="d-inline">
+        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+    </form>
+</li>
+<?php endif; ?>
             </ul>
         </div>
     </div>
