@@ -19,6 +19,27 @@ if (!function_exists('take_flash')) {
         return $f;
     }
 }
+if (!function_exists('pesan_terkunci')) {
+    function pesan_terkunci(int $menit): string {
+        return 'Akun terkunci karena terlalu banyak percobaan gagal. Coba lagi dalam ' . $menit . ' menit.';
+    }
+}
+
+if (!function_exists('pesan_gagal_percobaan')) {
+    function pesan_gagal_percobaan(string $pesan, array $hasil): string {
+        if ($hasil['locked']) {
+            return 'Terlalu banyak percobaan gagal. Akun dikunci selama ' . User::LOCK_MINUTES . ' menit.';
+        }
+        return $pesan . ' Sisa percobaan: ' . $hasil['remaining'] . '.';
+    }
+}
+
+if (!function_exists('normalisasi_nama')) {
+    // Samakan huruf besar/kecil dan spasi berlebih sebelum membandingkan nama.
+    function normalisasi_nama(string $nama): string {
+        return mb_strtolower(trim(preg_replace('/\s+/', ' ', $nama)));
+    }
+}
 
 if (!function_exists('batas_nilai_huruf')) {
     function batas_nilai_huruf(): array {

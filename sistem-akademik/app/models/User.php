@@ -2,6 +2,59 @@
 class User extends Model {
     protected string $table = 'users';
 
+    // Aturan pembatasan login: salah 3x = akun terkunci 30 menit.
+    const MAX_ATTEMPTS = 3;
+    const LOCK_MINUTES = 30;
+
+    // Akun terkunci bila locked_until masih di masa depan (waktu dari PHP, konsisten dengan saat disimpan).
+    public function isLocked(array $user): bool {
+        return !empty($user['locked_until']) && strtotime($user['locked_until']) > time();
+    }
+
+    public function lockMinutesLeft(array $user): int {
+        $detik = strtotime($user['locked_until']) - time();
+        return max(1, (int) ceil($detik / 60));
+    }
+
+    // Jika masa kunci sudah lewat, bersihkan penghitung agar mulai dari 0 lagi.
+    public function releaseExpiredLock(array $user): void {
+        if (!empty($user['locked_until']) && !$this->isLocked($user)) {
+            $this->resetAttempts((int) $user['id']);
+        }
+    }
+
+    public function resetAttempts(int $id): void {
+        $this->db->prepare(
+            "UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?"
+        )->execute([$id]);
+    }
+
+    // Catat 1 percobaan gagal. Mengembalikan ['locked' => bool, 'remaining' => int].
+    public function recordFailedAttempt(int $id): array {
+        $this->db->prepare(
+            "UPDATE users SET failed_attempts = failed_attempts + 1 WHERE id = ?"
+        )->execute([$id]);
+
+        $stmt = $this->db->prepare("SELECT failed_attempts FROM users WHERE id = ?");
+        $stmt->execute([$id]);
+        $attempts = (int) $stmt->fetchColumn();
+
+        if ($attempts >= self::MAX_ATTEMPTS) {
+            $until = date('Y-m-d H:i:s', time() + self::LOCK_MINUTES * 60);
+            $this->db->prepare(
+                "UPDATE users SET failed_attempts = 0, locked_until = ? WHERE id = ?"
+            )->execute([$until, $id]);
+            return ['locked' => true, 'remaining' => 0];
+        }
+        return ['locked' => false, 'remaining' => self::MAX_ATTEMPTS - $attempts];
+    }
+
+    public function updatePassword(int $id, string $hash): bool {
+        return $this->db->prepare(
+            "UPDATE users SET password = ? WHERE id = ?"
+        )->execute([$hash, $id]);
+    }
+
     public function allAccounts(): array {
         return $this->db->query(
             "SELECT u.id, u.username, u.full_name, u.role, u.nidn, u.nim,
