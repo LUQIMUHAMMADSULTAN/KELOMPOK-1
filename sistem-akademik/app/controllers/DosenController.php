@@ -24,6 +24,7 @@ class DosenController extends Controller {
         $this->model('Dosen')->create([
             'nidn' => $input['nidn'],
             'nama_dosen' => $input['nama_dosen'],
+            'alamat' => ($input['alamat'] ?? '') !== '' ? $input['alamat'] : null,
         ]);
         $this->flash('success', 'Data dosen berhasil ditambahkan.');
         $this->redirect('dosen');
@@ -49,6 +50,7 @@ class DosenController extends Controller {
         }
         $this->model('Dosen')->update($input['nidn'], [
             'nama_dosen' => $input['nama_dosen'],
+            'alamat' => ($input['alamat'] ?? '') !== '' ? $input['alamat'] : null,
         ]);
         $this->flash('success', 'Data dosen berhasil diperbarui.');
         $this->redirect('dosen');

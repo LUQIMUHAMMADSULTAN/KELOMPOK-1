@@ -14,14 +14,14 @@ class Dosen extends Model {
 
     public function create(array $data): bool {
         return $this->db->prepare(
-            "INSERT INTO dosen (nidn, nama_dosen) VALUES (:nidn, :nama_dosen)"
+           "INSERT INTO dosen (nidn, nama_dosen, alamat) VALUES (:nidn, :nama_dosen, :alamat)"
         )->execute($data);
     }
 
     public function update(string $nidn, array $data): bool {
         $data['nidn'] = $nidn;
         return $this->db->prepare(
-            "UPDATE dosen SET nama_dosen = :nama_dosen WHERE nidn = :nidn"
+            "UPDATE dosen SET nama_dosen = :nama_dosen, alamat = :alamat WHERE nidn = :nidn"
         )->execute($data);
     }
 

@@ -13,4 +13,8 @@
         <input type="number" name="semester_aktif" class="form-control" min="1" max="255" value="<?= e($mahasiswa['semester_aktif'] ?? 1) ?>" required>
         <small class="text-muted">Dikelola admin; mahasiswa tidak dapat mengubah semester aktifnya.</small>
     </div>
+    <div class="col-12">
+    <label class="form-label">Alamat</label>
+    <textarea name="alamat" class="form-control" rows="2"><?= e($mahasiswa['alamat'] ?? '') ?></textarea>
+</div>
 </div>

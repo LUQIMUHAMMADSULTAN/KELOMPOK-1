@@ -27,6 +27,7 @@ class MahasiswaController extends Controller {
             'nim' => $input['nim'],
             'nama_mahasiswa' => $input['nama_mahasiswa'],
             'semester_aktif' => $semesterAktif,
+            'alamat' => ($input['alamat'] ?? '') !== '' ? $input['alamat'] : null,
         ]);
         $this->flash('success', 'Data mahasiswa berhasil ditambahkan.');
         $this->redirect('mahasiswa');
@@ -55,6 +56,7 @@ class MahasiswaController extends Controller {
         $this->model('Mahasiswa')->update($input['nim'], [
             'nama_mahasiswa' => $input['nama_mahasiswa'],
             'semester_aktif' => $semesterAktif,
+            'alamat' => ($input['alamat'] ?? '') !== '' ? $input['alamat'] : null,
         ]);
         $this->flash('success', 'Data mahasiswa berhasil diperbarui.');
         $this->redirect('mahasiswa');

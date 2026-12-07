@@ -14,8 +14,8 @@ class Mahasiswa extends Model {
 
     public function create(array $data): bool {
         return $this->db->prepare(
-            "INSERT INTO mahasiswa (nim, nama_mahasiswa, semester_aktif)
-             VALUES (:nim, :nama_mahasiswa, :semester_aktif)"
+            "INSERT INTO mahasiswa (nim, nama_mahasiswa, semester_aktif, alamat)
+             VALUES (:nim, :nama_mahasiswa, :semester_aktif, :alamat)"
         )->execute($data);
     }
 
@@ -23,7 +23,7 @@ class Mahasiswa extends Model {
         $data['nim'] = $nim;
         return $this->db->prepare(
             "UPDATE mahasiswa SET nama_mahasiswa = :nama_mahasiswa,
-             semester_aktif = :semester_aktif WHERE nim = :nim"
+             semester_aktif = :semester_aktif, alamat = :alamat WHERE nim = :nim"
         )->execute($data);
     }
 
