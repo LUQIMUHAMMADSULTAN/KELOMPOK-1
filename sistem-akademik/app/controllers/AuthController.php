@@ -116,6 +116,60 @@ public function storeRegister(): void {
     $this->redirect('auth/login');
     }
 
+    public function forgot(): void {
+    if (isset($_SESSION['user_id'])) {
+        $this->redirect('');
+    }
+    $this->view('auth/forgot', ['title' => 'Lupa Password']);
+}
+
+public function resetPassword(): void {
+    if (isset($_SESSION['user_id'])) $this->redirect('');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('auth/forgot');
+
+    $username = trim($_POST['username'] ?? '');
+    $namaInput = trim($_POST['full_name'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $passwordConfirm = $_POST['password_confirm'] ?? '';
+
+    if ($username === '' || $namaInput === '') {
+        $this->flash('danger', 'Username dan nama lengkap wajib diisi.');
+        $this->redirect('auth/forgot');
+    }
+
+    $userModel = $this->model('User');
+    $user = $userModel->findByUsername($username);
+
+    // Username tidak ada atau akun admin: pesan sama dengan nama salah.
+    if (!$user || $user['role'] === 'admin') {
+        $this->flash('danger', 'Data tidak cocok.');
+        $this->redirect('auth/forgot');
+    }
+
+    if ($userModel->isLocked($user)) {
+        $this->flash('danger', pesan_terkunci($userModel->lockMinutesLeft($user)));
+        $this->redirect('auth/forgot');
+    }
+    $userModel->releaseExpiredLock($user);
+
+    // Nama salah dihitung sebagai percobaan gagal (aturan sama dengan login).
+    if (normalisasi_nama($user['full_name'] ?? '') !== normalisasi_nama($namaInput)) {
+        $hasil = $userModel->recordFailedAttempt((int) $user['id']);
+        $this->flash('danger', pesan_gagal_percobaan('Data tidak cocok.', $hasil));
+        $this->redirect('auth/forgot');
+    }
+
+    if (strlen($password) < 6 || $password !== $passwordConfirm) {
+        $this->flash('danger', 'Password baru minimal 6 karakter dan harus sama dengan konfirmasi.');
+        $this->redirect('auth/forgot');
+    }
+
+    $userModel->updatePassword((int) $user['id'], password_hash($password, PASSWORD_DEFAULT));
+    $userModel->resetAttempts((int) $user['id']);
+    $this->flash('success', 'Password berhasil diubah. Silakan login dengan password baru.');
+    $this->redirect('auth/login');
+    }
+
     public function logout(): void {
         session_unset();
         session_destroy();
