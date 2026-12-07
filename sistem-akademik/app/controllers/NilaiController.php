@@ -21,10 +21,8 @@ class NilaiController extends Controller {
     }
 
     public function create(): void {
-        $this->requireRole(['admin', 'dosen']);
-        $krs = $_SESSION['role'] === 'dosen'
-            ? $this->model('Nilai')->availableKrsForDosen($_SESSION['nidn'])
-            : $this->model('Krs')->all();
+        $this->requireRole(['dosen']);
+        $krs = $this->model('Nilai')->availableKrsForDosen($_SESSION['nidn']);
         $this->view('nilai/create', [
             'title' => 'Tambah Nilai',
             'krs' => $krs,
@@ -32,7 +30,7 @@ class NilaiController extends Controller {
     }
 
     public function store(): void {
-        $this->requireRole(['admin', 'dosen']);
+        $this->requireRole(['dosen']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('nilai');
         $input = array_map('trim', $_POST);
         $id_krs = (int) ($input['id_krs'] ?? 0);
@@ -44,9 +42,7 @@ class NilaiController extends Controller {
         }
 
         $krsModel = $this->model('Krs');
-        $krs = $_SESSION['role'] === 'dosen'
-            ? $krsModel->findForDosen($id_krs, $_SESSION['nidn'])
-            : $krsModel->find($id_krs);
+        $krs = $krsModel->findForDosen($id_krs, $_SESSION['nidn']);
         if (!$krs) {
             $this->flash('danger', 'KRS tidak ditemukan atau bukan mata kuliah yang Anda ajar.');
             $this->redirect('nilai');
@@ -66,18 +62,14 @@ class NilaiController extends Controller {
     }
 
     public function edit(int $id_nilai): void {
-        $this->requireRole(['admin', 'dosen']);
+        $this->requireRole(['dosen']);
         $nilaiModel = $this->model('Nilai');
-        $nilai = $_SESSION['role'] === 'dosen'
-            ? $nilaiModel->findForDosen($id_nilai, $_SESSION['nidn'])
-            : $nilaiModel->find($id_nilai);
+        $nilai = $nilaiModel->findForDosen($id_nilai, $_SESSION['nidn']);
         if (!$nilai) {
             $this->flash('danger', 'Data nilai tidak ditemukan atau bukan mata kuliah yang Anda ajar.');
             $this->redirect('nilai');
         }
-        $krs = $_SESSION['role'] === 'dosen'
-            ? $this->model('Krs')->allForDosen($_SESSION['nidn'])
-            : $this->model('Krs')->all();
+        $krs = $this->model('Krs')->allForDosen($_SESSION['nidn']);
         $this->view('nilai/edit', [
             'title' => 'Edit Nilai',
             'nilai' => $nilai,
@@ -86,7 +78,7 @@ class NilaiController extends Controller {
     }
 
     public function update(): void {
-        $this->requireRole(['admin', 'dosen']);
+        $this->requireRole(['dosen']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('nilai');
         $input = array_map('trim', $_POST);
         $id_nilai = (int) ($input['id_nilai'] ?? 0);
@@ -104,47 +96,31 @@ class NilaiController extends Controller {
             $this->flash('danger', 'KRS tersebut sudah memiliki nilai.');
             $this->redirect('nilai');
         }
-        if ($_SESSION['role'] === 'dosen') {
-            $currentNilai = $nilaiModel->findForDosen($id_nilai, $_SESSION['nidn']);
-            $krs = $this->model('Krs')->findForDosen($id_krs, $_SESSION['nidn']);
-            if (!$currentNilai || !$krs) {
-                $this->flash('danger', 'Nilai atau KRS bukan mata kuliah yang Anda ajar.');
-                $this->redirect('nilai');
-            }
-            $nilaiModel->updateForDosen($id_nilai, $_SESSION['nidn'], [
-                'id_krs' => $id_krs,
-                'nilai_angka' => $nilaiAngka,
-                'nilai_huruf' => konversi_nilai_huruf($nilaiAngka),
-            ]);
-        } else {
-            $nilaiModel->update($id_nilai, [
-                'id_krs' => $id_krs,
-                'nilai_angka' => $nilaiAngka,
-                'nilai_huruf' => konversi_nilai_huruf($nilaiAngka),
-            ]);
+        $currentNilai = $nilaiModel->findForDosen($id_nilai, $_SESSION['nidn']);
+        $krs = $this->model('Krs')->findForDosen($id_krs, $_SESSION['nidn']);
+        if (!$currentNilai || !$krs) {
+            $this->flash('danger', 'Nilai atau KRS bukan mata kuliah yang Anda ajar.');
+            $this->redirect('nilai');
         }
+        $nilaiModel->updateForDosen($id_nilai, $_SESSION['nidn'], [
+            'id_krs' => $id_krs,
+            'nilai_angka' => $nilaiAngka,
+            'nilai_huruf' => konversi_nilai_huruf($nilaiAngka),
+        ]);
 
         $this->flash('success', 'Nilai berhasil diperbarui.');
         $this->redirect('nilai');
     }
 
     public function delete(int $id_nilai): void {
-        $this->requireRole(['admin', 'dosen']);
+        $this->requireRole(['dosen']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('nilai');
         $nilaiModel = $this->model('Nilai');
-        if ($_SESSION['role'] === 'dosen') {
-            if (!$nilaiModel->findForDosen($id_nilai, $_SESSION['nidn'])) {
-                $this->flash('danger', 'Nilai tidak ditemukan atau bukan mata kuliah yang Anda ajar.');
-                $this->redirect('nilai');
-            }
-            $nilaiModel->deleteForDosen($id_nilai, $_SESSION['nidn']);
-        } else {
-            if (!$nilaiModel->find($id_nilai)) {
-                $this->flash('danger', 'Data nilai tidak ditemukan.');
-                $this->redirect('nilai');
-            }
-            $nilaiModel->delete($id_nilai);
+        if (!$nilaiModel->findForDosen($id_nilai, $_SESSION['nidn'])) {
+            $this->flash('danger', 'Nilai tidak ditemukan atau bukan mata kuliah yang Anda ajar.');
+            $this->redirect('nilai');
         }
+        $nilaiModel->deleteForDosen($id_nilai, $_SESSION['nidn']);
         $this->flash('success', 'Nilai berhasil dihapus.');
         $this->redirect('nilai');
     }

@@ -34,7 +34,7 @@
                 </div>
             </div>
             <div class="text-center mt-3 text-muted small">
-                Info: Password default untuk user contoh di database adalah <code>123456</code>
+                Belum punya akun? <a href="<?= BASEURL ?>/auth/register">Daftar</a>
             </div>
         </div>
     </div>
