@@ -33,9 +33,10 @@
                     </form>
                 </div>
             </div>
-            <div class="text-center mt-3 text-muted small">
-                Belum punya akun? <a href="<?= BASEURL ?>/auth/register">Daftar</a>
-            </div>
+           <div class="d-flex justify-content-between mt-3 small">
+    <a href="<?= BASEURL ?>/auth/forgot">Lupa password?</a>
+    <a href="<?= BASEURL ?>/auth/register">Belum punya akun? Buat akun</a>
+</div>
         </div>
     </div>
 </div>

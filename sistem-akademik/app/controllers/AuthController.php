@@ -60,6 +60,61 @@ class AuthController extends Controller {
     $this->flash('success', 'Berhasil login. Selamat datang, ' . $user['full_name'] . '!');
     $this->redirect('');
     }
+    public function register(): void {
+    if (isset($_SESSION['user_id'])) {
+        $this->redirect('');
+    }
+    $this->view('auth/register', ['title' => 'Buat Akun']);
+}
+
+public function storeRegister(): void {
+    if (isset($_SESSION['user_id'])) $this->redirect('');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('auth/register');
+
+    $role = $_POST['role'] ?? '';
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $passwordConfirm = $_POST['password_confirm'] ?? '';
+
+    // Role admin tidak boleh dibuat lewat form ini.
+    if (!in_array($role, ['dosen', 'mahasiswa'], true) || $username === '') {
+        $this->flash('danger', 'Jenis akun dan username wajib diisi.');
+        $this->redirect('auth/register');
+    }
+
+    $label = $role === 'dosen' ? 'NIDN' : 'NIM';
+    $userModel = $this->model('User');
+
+    // Username harus sama persis dengan NIM/NIDN yang sudah didaftarkan admin.
+    $profile = $userModel->findProfile($role, $username);
+    if (!$profile || (string) $profile['identifier'] !== $username) {
+        $this->flash('danger', $label . ' belum terdaftar. Hubungi admin.');
+        $this->redirect('auth/register');
+    }
+    if ($userModel->profileInUse($role, $username)) {
+        $this->flash('danger', $label . ' ini sudah memiliki akun. Silakan login atau gunakan Lupa password.');
+        $this->redirect('auth/register');
+    }
+    if ($userModel->usernameExists($username)) {
+        $this->flash('danger', 'Username sudah digunakan.');
+        $this->redirect('auth/register');
+    }
+    if (strlen($password) < 6 || $password !== $passwordConfirm) {
+        $this->flash('danger', 'Password minimal 6 karakter dan harus sama dengan konfirmasi.');
+        $this->redirect('auth/register');
+    }
+
+    $userModel->createAccount([
+        'username' => $username,
+        'password' => password_hash($password, PASSWORD_DEFAULT),
+        'full_name' => $profile['name'],
+        'role' => $role,
+        'nidn' => $role === 'dosen' ? $username : null,
+        'nim' => $role === 'mahasiswa' ? $username : null,
+    ]);
+    $this->flash('success', 'Akun berhasil dibuat. Silakan login.');
+    $this->redirect('auth/login');
+    }
 
     public function logout(): void {
         session_unset();
