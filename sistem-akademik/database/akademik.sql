@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS nilai, krs, matkul, users, mahasiswa, dosen;
 CREATE TABLE dosen (
     nidn VARCHAR(20) PRIMARY KEY,
     nama_dosen VARCHAR(100),
+    alamat TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -15,6 +16,7 @@ CREATE TABLE mahasiswa (
     nim VARCHAR(20) PRIMARY KEY,
     nama_mahasiswa VARCHAR(100),
     semester_aktif TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    alamat TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -27,6 +29,8 @@ CREATE TABLE users (
     nidn VARCHAR(20) NULL,
     nim VARCHAR(20) NULL,
     role ENUM('admin','dosen','mahasiswa') NOT NULL DEFAULT 'dosen',
+    failed_attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    locked_until DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_users_dosen FOREIGN KEY (nidn)
         REFERENCES dosen (nidn) ON DELETE SET NULL ON UPDATE CASCADE,
