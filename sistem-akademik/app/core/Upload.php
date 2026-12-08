@@ -1,5 +1,6 @@
 <?php
 class Upload {
+    // Batasi ukuran foto untuk menjaga unggahan tetap ringan dan mengurangi beban penyimpanan.
     const MAX_BYTES = 2097152; // 2 MB
     const ALLOWED = [
         'image/jpeg' => 'jpg',
@@ -19,6 +20,7 @@ class Upload {
         if ($error !== UPLOAD_ERR_OK) {
             throw new RuntimeException('Foto gagal diunggah (kode ' . (int) $error . ').');
         }
+        // Periksa batas ukuran sebelum memproses dan menyimpan gambar.
         if (($file['size'] ?? 0) > self::MAX_BYTES) {
             throw new RuntimeException('Ukuran foto melebihi batas 2 MB.');
         }
@@ -56,6 +58,7 @@ class Upload {
         if (!$relative) {
             return;
         }
+        // Resolusi path mencegah penghapusan file di luar direktori unggahan.
         $real = realpath(ROOT_PATH . '/public/' . ltrim($relative, '/'));
         $base = realpath(ROOT_PATH . '/public/uploads');
         if ($real && $base && str_starts_with($real, $base) && is_file($real)) {

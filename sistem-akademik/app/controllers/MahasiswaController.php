@@ -1,5 +1,6 @@
 <?php
 class MahasiswaController extends Controller {
+    // Hanya admin yang dapat mengelola daftar profil mahasiswa.
     public function index(): void {
         $this->requireRole(['admin']);
         $this->view('mahasiswa/index', [
@@ -8,11 +9,13 @@ class MahasiswaController extends Controller {
         ]);
     }
 
+    // Tampilkan formulir kosong untuk menambahkan profil baru.
     public function create(): void {
         $this->requireRole(['admin']);
         $this->view('mahasiswa/create', ['title' => 'Tambah Mahasiswa']);
     }
 
+    // Pastikan semester aktif berupa bilangan dalam rentang yang didukung sebelum menyimpan.
     public function store(): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('mahasiswa');
@@ -33,6 +36,7 @@ class MahasiswaController extends Controller {
         $this->redirect('mahasiswa');
     }
 
+    // Muat profil berdasarkan NIM untuk mengisi formulir edit.
     public function edit(string $nim): void {
         $this->requireRole(['admin']);
         $mahasiswa = $this->model('Mahasiswa')->findByNim($nim);
@@ -43,6 +47,7 @@ class MahasiswaController extends Controller {
         $this->view('mahasiswa/edit', ['title' => 'Edit Mahasiswa', 'mahasiswa' => $mahasiswa]);
     }
 
+    // Validasi ulang data utama agar pembaruan tidak menyimpan semester yang tidak sah.
     public function update(): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('mahasiswa');
@@ -62,6 +67,7 @@ class MahasiswaController extends Controller {
         $this->redirect('mahasiswa');
     }
 
+    // Hanya terima penghapusan melalui POST untuk menghindari perubahan dari tautan biasa.
     public function delete(string $nim): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('mahasiswa');

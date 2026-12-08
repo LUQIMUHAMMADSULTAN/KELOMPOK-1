@@ -3,6 +3,7 @@ class ProfilController extends Controller {
     public function index(): void {
         $this->requireRole(['dosen', 'mahasiswa']);
 
+        // Identitas dari session mencegah pengguna mengganti URL untuk melihat profil akun lain.
         // Data diambil dari session (NIM/NIDN akun yang login), bukan dari URL.
         if ($_SESSION['role'] === 'dosen') {
             $nidn = (string) $_SESSION['nidn'];
@@ -28,6 +29,7 @@ class ProfilController extends Controller {
         ]);
     }
 
+    // Simpan file baru dan perbarui akun lebih dulu agar foto lama tetap tersedia jika proses gagal.
     public function uploadFoto(): void {
         $this->requireRole(['dosen', 'mahasiswa']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('profil');
@@ -61,6 +63,7 @@ class ProfilController extends Controller {
         $this->redirect('profil');
     }
 
+    // Hapus referensi foto dari akun sebelum menghapus file agar data tidak menunjuk file yang hilang.
     public function hapusFoto(): void {
         $this->requireRole(['dosen', 'mahasiswa']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('profil');

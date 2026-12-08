@@ -1,4 +1,5 @@
 <?php $mahasiswa = $mahasiswa ?? []; ?>
+<?php /* $mahasiswa berisi data saat edit atau kosong saat tambah; e() menjaga nilai form tetap aman. */ ?>
 <div class="row g-3">
     <div class="col-md-6">
         <label class="form-label">NIM <span class="text-danger">*</span></label>

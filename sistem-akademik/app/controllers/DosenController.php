@@ -1,5 +1,6 @@
 <?php
 class DosenController extends Controller {
+    // Hanya admin yang dapat mengelola daftar profil dosen.
     public function index(): void {
         $this->requireRole(['admin']);
         $this->view('dosen/index', [
@@ -8,11 +9,13 @@ class DosenController extends Controller {
         ]);
     }
 
+    // Tampilkan formulir kosong untuk menambahkan profil baru.
     public function create(): void {
         $this->requireRole(['admin']);
         $this->view('dosen/create', ['title' => 'Tambah Dosen']);
     }
 
+    // Validasi input wajib sebelum menyimpan profil dosen dan alamat opsional.
     public function store(): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('dosen');
@@ -30,6 +33,7 @@ class DosenController extends Controller {
         $this->redirect('dosen');
     }
 
+    // Muat profil berdasarkan NIDN untuk mengisi formulir edit.
     public function edit(string $nidn): void {
         $this->requireRole(['admin']);
         $dosen = $this->model('Dosen')->findByNidn($nidn);
@@ -40,6 +44,7 @@ class DosenController extends Controller {
         $this->view('dosen/edit', ['title' => 'Edit Dosen', 'dosen' => $dosen]);
     }
 
+    // Perbarui data dosen setelah memastikan identitas dan nama tersedia.
     public function update(): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('dosen');
@@ -56,6 +61,7 @@ class DosenController extends Controller {
         $this->redirect('dosen');
     }
 
+    // Hanya terima penghapusan melalui POST untuk menghindari perubahan dari tautan biasa.
     public function delete(string $nidn): void {
         $this->requireRole(['admin']);
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('dosen');

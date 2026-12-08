@@ -1,4 +1,5 @@
 <?php $flash = take_flash(); ?>
+<?php /* Pesan sementara berasal dari session; e() mengamankan nilai pesan saat ditampilkan. */ ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

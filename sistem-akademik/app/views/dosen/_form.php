@@ -1,4 +1,5 @@
 <?php $dosen = $dosen ?? []; ?>
+<?php /* $dosen berisi data saat edit atau kosong saat tambah; e() mencegah nilai form menjadi HTML aktif. */ ?>
 <div class="row g-3">
     <div class="col-md-6">
         <label class="form-label">NIDN <span class="text-danger">*</span></label>

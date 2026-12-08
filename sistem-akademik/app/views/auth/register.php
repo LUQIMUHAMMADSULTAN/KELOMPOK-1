@@ -1,4 +1,5 @@
 <?php $flash = take_flash(); ?>
+<?php /* Form membuat akun dosen/mahasiswa dengan username NIM/NIDN; pesan flash ditampilkan aman memakai e(). */ ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

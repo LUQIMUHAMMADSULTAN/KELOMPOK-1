@@ -6,12 +6,14 @@ class User extends Model {
     const MAX_ATTEMPTS = 3;
     const LOCK_MINUTES = 30;
 
+    // Status di database membuat batas percobaan tetap berlaku meski pengguna mengganti sesi/perangkat.
     // Akun terkunci bila locked_until masih di masa depan (waktu dari PHP, konsisten dengan saat disimpan).
     public function isLocked(array $user): bool {
         return !empty($user['locked_until']) && strtotime($user['locked_until']) > time();
     }
 
     public function lockMinutesLeft(array $user): int {
+        // Pembulatan ke atas agar sisa waktu kurang dari satu menit tetap ditampilkan sebagai 1.
         $detik = strtotime($user['locked_until']) - time();
         return max(1, (int) ceil($detik / 60));
     }
@@ -24,6 +26,7 @@ class User extends Model {
     }
 
     public function resetAttempts(int $id): void {
+        // Reset penghitung sekaligus menghapus waktu kunci setelah login berhasil atau kunci kedaluwarsa.
         $this->db->prepare(
             "UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?"
         )->execute([$id]);
@@ -31,6 +34,7 @@ class User extends Model {
 
     // Catat 1 percobaan gagal. Mengembalikan ['locked' => bool, 'remaining' => int].
     public function recordFailedAttempt(int $id): array {
+        // Hasil memberi tahu pemanggil apakah akun terkunci dan berapa percobaan yang masih tersedia.
         $this->db->prepare(
             "UPDATE users SET failed_attempts = failed_attempts + 1 WHERE id = ?"
         )->execute([$id]);

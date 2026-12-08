@@ -1,5 +1,8 @@
+# Abaikan salinan cadangan database agar tidak ikut tersimpan di repositori.
 database/backup-*.sql
+# Pertahankan placeholder folder profil, tetapi abaikan file unggahan pengguna.
 !public/uploads/profil/.gitkeep
 public/uploads/profil/*
 !public/uploads/profil/.gitkeep
+# Jangan lacak konfigurasi lokal yang dapat berisi rahasia.
 .env

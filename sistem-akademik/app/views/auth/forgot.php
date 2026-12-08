@@ -1,4 +1,5 @@
 <?php $flash = take_flash(); ?>
+<?php /* Form mengirim identitas dan nama ke proses reset; pesan hasil ditampilkan dengan e() agar aman. */ ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

@@ -1,4 +1,5 @@
 <?php require ROOT_PATH . '/app/views/layouts/header.php'; ?>
+<?php /* $mahasiswa berisi daftar dari controller admin; e() mengamankan nilai kolom sebelum masuk ke HTML. */ ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0 fw-bold">Data Mahasiswa</h3>
     <a href="<?= BASEURL ?>/mahasiswa/create" class="btn btn-primary">Tambah Mahasiswa</a>

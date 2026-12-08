@@ -1,4 +1,5 @@
 <?php $flash = take_flash(); ?>
+<?php /* Menu dibatasi berdasarkan role session; e() mengamankan judul, identitas, dan pesan flash. */ ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

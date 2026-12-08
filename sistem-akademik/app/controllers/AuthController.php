@@ -7,6 +7,7 @@ class AuthController extends Controller {
         $this->view('auth/login', ['title' => 'Login Sistem']);
     }
 
+    // Login berurutan: cari username, cek kunci, verifikasi password, reset hitungan, lalu buat session.
     public function authenticate(): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('auth/login');
 
@@ -67,6 +68,7 @@ class AuthController extends Controller {
     $this->view('auth/register', ['title' => 'Buat Akun']);
 }
 
+// Pendaftaran hanya menghubungkan akun baru ke NIM/NIDN terdaftar yang belum dipakai; role admin ditolak.
 public function storeRegister(): void {
     if (isset($_SESSION['user_id'])) $this->redirect('');
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('auth/register');
@@ -123,6 +125,7 @@ public function storeRegister(): void {
     $this->view('auth/forgot', ['title' => 'Lupa Password']);
 }
 
+// Reset memvalidasi nama terhadap akun; nama salah menambah percobaan gagal dan pesan tetap generik.
 public function resetPassword(): void {
     if (isset($_SESSION['user_id'])) $this->redirect('');
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') $this->redirect('auth/forgot');

@@ -1,4 +1,5 @@
 <?php
+// Profil dan foto dikirim controller; role dari session menentukan label serta data yang ditampilkan.
 $isDosen = ($_SESSION['role'] ?? '') === 'dosen';
 $nama = $isDosen ? $profil['nama_dosen'] : $profil['nama_mahasiswa'];
 require ROOT_PATH . '/app/views/layouts/header.php';
@@ -60,6 +61,7 @@ require ROOT_PATH . '/app/views/layouts/header.php';
     </div>
 </div></div>
 
+<?php /* Daftar mata kuliah hanya relevan bagi dosen; nilai dinamis ditampilkan melalui e(). */ ?>
 <?php if ($isDosen): ?>
 <div class="card border-0 shadow-sm"><div class="card-body">
     <h5 class="fw-bold mb-3">Mata Kuliah yang Diampu</h5>

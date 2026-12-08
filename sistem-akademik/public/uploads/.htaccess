@@ -1,4 +1,5 @@
 Options -Indexes
+# Cegah file skrip yang terunggah dijalankan oleh server.
 <FilesMatch "\.(php|phtml|phar|cgi|pl|py|sh)$">
     Require all denied
 </FilesMatch>
